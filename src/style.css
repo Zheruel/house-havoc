@@ -1,0 +1,59 @@
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+:root{--accent:#ff992f;--panel:rgba(15,19,21,.87);--rule:1px solid #ffffff47;--mono:500 12px 'IBM Plex Mono',monospace;--pad:clamp(16px,2.4vw,36px);--slot:clamp(62px,7vw,98px)}
+body{margin:0;overflow:hidden;background:#272e32;color:#faf9f5;font:600 16px Barlow,sans-serif;touch-action:none}
+#game,#shade{position:fixed;inset:0;width:100%;height:100%;cursor:crosshair}
+#game:active{cursor:grabbing}
+#shade{background:linear-gradient(#07121cb3,transparent 23%,transparent 73%,#080d12aa),radial-gradient(ellipse at center,transparent 54%,#121a2336);pointer-events:none}
+header,footer{position:fixed;display:flex;justify-content:space-between;left:var(--pad);right:var(--pad);pointer-events:none}
+header{top:max(var(--pad),env(safe-area-inset-top));align-items:flex-start}
+h1{font:700 clamp(25px,2.5vw,41px)/.95 'Barlow Condensed';margin:0;letter-spacing:-.02em;text-shadow:0 2px 6px #10131599;border-left:4px solid var(--accent);padding-left:12px}
+h1 strong{color:var(--accent);font-weight:inherit}
+h1 small{display:block;font:var(--mono);letter-spacing:.18em;margin-top:7px;font-size:11px}
+#status,#inventory,#hint{position:fixed;left:50%;transform:translateX(-50%)}
+#status{width:min(28vw,380px);text-align:center;top:var(--pad)}
+#readout{display:flex;align-items:center;justify-content:space-between;font:var(--mono);text-shadow:0 2px 5px #000;letter-spacing:.16em}
+#percent{font:700 22px 'Barlow Condensed';letter-spacing:.04em}
+#meter{margin-top:7px;height:7px;background:#141a1cb5;box-shadow:0 0 0 1px #ffffff38;overflow:hidden;position:relative}
+#meter div{background:var(--accent);height:100%;width:0;transition:width .25s}
+#meter:after{content:'';inset:0;position:absolute;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#b2b6b989 calc(5% - 2px) 5%)}
+#points{margin:8px auto;background:var(--panel);width:max-content;padding:4px 14px;font:var(--mono)}
+nav{display:flex;gap:8px}
+button{color:white;background:var(--panel);border:var(--rule);cursor:pointer;pointer-events:auto;font:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.045em;transition:background .15s,color .15s;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:4px;padding:13px 17px;backdrop-filter:blur(10px)}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+button:hover{background:#363e42}
+button svg{width:21px;height:21px}
+nav button{width:43px;height:43px;padding:0;font:500 21px 'IBM Plex Mono'}
+#inventory{display:flex;gap:5px;bottom:max(53px,calc(env(safe-area-inset-bottom) + 35px))}
+#inventory button{position:relative;display:flex;flex-direction:column;justify-content:end;gap:6px;padding:10px 0;width:var(--slot);height:calc(var(--slot)*.94);font:600 clamp(12px,1vw,15px) Barlow}
+#inventory svg{width:36%;height:46%;stroke-width:1.55}
+kbd{position:absolute;top:5%;left:7%;font:var(--mono);font-size:10px;color:#99a5ad}
+#inventory [aria-pressed=true],#plan[aria-pressed=true],#again,dialog form button{background:var(--accent);color:#161713;border-color:#ffc47d}
+#inventory [aria-pressed=true] kbd{color:#513115}
+footer{bottom:max(54px,env(safe-area-inset-bottom));align-items:center}
+#reset svg{color:var(--accent)}
+#hint{white-space:nowrap;bottom:19px;font:var(--mono);text-shadow:0 2px 4px #000;text-align:center;letter-spacing:.025em}
+#feedback{pointer-events:none;position:fixed;inset:0}
+.pop{font:700 clamp(22px,2.6vw,42px) 'Barlow Condensed';position:absolute;color:#ffb862;text-shadow:0 2px 5px black;animation:pop 1s both;white-space:nowrap}
+@keyframes pop{0%{transform:translate(-50%,0) scale(.8)}18%{transform:translate(-50%,-30px)}80%{opacity:1}100%{transform:translate(-50%,-90px);opacity:0}}
+dialog,#error{background:#12181cf7;color:white;text-align:center;border:var(--rule);border-radius:8px;padding:28px;max-width:min(445px,94vw);max-height:90dvh;touch-action:pan-y}
+dialog::backdrop{background:#0c1a32aa;backdrop-filter:blur(4px)}
+h2{font:700 38px 'Barlow Condensed';margin:0;color:var(--accent)}
+p,#guideList{font:600 16px/1.45 Barlow}
+em{color:#ffb670;font-style:normal}
+#guideList div{display:flex;text-align:left;align-items:center;gap:14px;margin:12px 0}
+#guideList svg{width:26px;flex-shrink:0}
+#result{margin:22px 0;line-height:1.6}
+dialog button{margin:5px}
+dialog button.plain{background:none;color:#c5d9ec;border:none}
+#error{position:fixed;inset:0;margin:auto;height:fit-content}
+@media(max-width:850px){footer button{padding:10px;font-size:12px}nav button{width:36px;height:36px}kbd{font-size:8px}#hint{font-size:11px}}
+@media(max-width:660px) and (orientation:portrait){
+:root{--slot:17.2vw}h1{font-size:24px}#status{width:calc(100vw - 2 * var(--pad));top:calc(78px + env(safe-area-inset-top))}#inventory{bottom:calc(48px + env(safe-area-inset-bottom))}footer{bottom:calc(17vw + 58px + env(safe-area-inset-bottom))}#hint{bottom:calc(14px + env(safe-area-inset-bottom));font-size:10px}kbd{display:none}footer button{font-size:11px;padding:7px 10px}nav{gap:5px}#inventory button{font-size:11px;gap:3px}
+}
+@media(max-height:520px){:root{--slot:min(10vw,16vh);--pad:12px}h1{font-size:21px}nav button{width:34px;height:34px;font-size:18px}button svg{width:17px;height:17px}#meter{height:5px;margin:0}#inventory{bottom:14px}#hint,kbd{display:none}footer{bottom:14px}footer button{font-size:11px;padding:7px}#points{font-size:11px}#inventory button{font-size:10px;gap:4px;padding:6px 0}}
+#shore{font:var(--mono);letter-spacing:.07em;padding:0 12px;width:auto}
+@media(max-width:600px){#shore{position:fixed;right:var(--pad);top:calc(145px + env(safe-area-inset-top));font-size:10px;height:29px}h1 small{font-size:9px}}
+@media(max-height:520px){#shore{top:59px}}
