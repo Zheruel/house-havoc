@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#12233d">
+  <meta name="description" content="Smash a lakeside villa in 3D. Five demolition effects, endless rebuilds. Can you beat your friends?">
+  <title>House Havoc • Lake Mjøsa</title>
+  <link rel="icon" href="./assets/icon-DlcPJAei.svg">
+  <script type="module" crossorigin src="./assets/index-BVpvkGrg.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DPeJyk3j.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Destructible lakeside house. Drag to orbit, tap to smash."></canvas>
+  <div id="shade"></div>
+  <header>
+    <h1 aria-label="House Havoc">HOUSE <strong>HAVOC</strong><small>LAKE MJØSA</small></h1>
+    <div id="status">
+      <div id="readout">DESTRUCTION <b id="percent">0%</b></div>
+      <div id="meter"><div></div></div>
+      <div id="points" hidden></div>
+    </div>
+    <nav>
+      <button id="shore" title="Wide view of the beach and marina">Shoreline</button>
+      <button id="view" title="Cycle lake, street and shoreline views (V)" aria-label="Cycle lake, street and shoreline views"></button>
+      <button id="sound" title="Sound (M)" aria-label="Mute"></button>
+      <button id="help" title="How to play" aria-label="How to play">?</button>
+    </nav>
+  </header>
+  <div id="feedback" aria-live="polite"></div>
+  <div id="inventory" aria-label="Powers"></div>
+  <footer>
+    <button id="plan" title="Toggle blueprint (B)"></button>
+    <span id="hint"></span>
+    <button id="reset" title="Rebuild (R)"></button>
+  </footer>
+  <dialog id="guide">
+    <h2>HOUSE HAVOC</h2>
+    <p>Wreck the lakeside villa. Land hits within two seconds to build a <em>×10 combo</em>. Switch powers for bonus points!</p>
+    <div id="guideList"></div>
+    <p>Drag to orbit. Scroll or pinch to zoom. Use the camera to cycle views and the blueprint to see through the roof.</p>
+    <form method="dialog"><button>RESUME</button></form>
+  </dialog>
+  <dialog id="won">
+    <h2>DEMOLITION COMPLETE</h2>
+    <div id="result"></div>
+    <button id="again">PLAY AGAIN</button>
+    <button id="share">SHARE SCORE</button>
+    <form method="dialog"><button class="plain">View rubble</button></form>
+  </dialog>
+  <div id="error" hidden>This game needs WebGL 2. Try opening it in a browser with hardware acceleration enabled.</div>
+</body>
+</html>
