@@ -138,14 +138,16 @@ export function world(scene){
   // Follow the bank with a continuous strip of shingle and an inland footpath.
   function strip(a,b,step,position,width,materialName,tint){
     const xyz=[],uv=[],indices=[]
-    for(let i=0;i<=(b-a)/step;i++){
+    const rows=25
+    for(let i=0;i<=Math.round((b-a)/step);i++){
       const x=a+i*step
-      for(const sign of [-1,1]){
+      for(let t=0;t<rows;t++){
+        const sign=t*2/(rows-1)-1
         const z=position(x)+sign*width(x)
-        xyz.push(x,ground(x,z)+.047,z);uv.push(x/4,sign*.55)
+        xyz.push(x,ground(x,z)+.081,z);uv.push(x/4,sign*.55)
+        const j=rows*i+t
+        if(i&&t)indices.push(j-rows-1,j-rows,j-1,j-1,j-rows,j)
       }
-      const j=2*i
-      if(i)indices.push(j-2,j-1,j,j,j-1,j+1)
     }
     const geo=new T.BufferGeometry()
     geo.setIndex(indices);geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
@@ -155,7 +157,7 @@ export function world(scene){
     const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({map,color:tint,side:T.DoubleSide}))
     mesh.receiveShadow=true;scene.add(mesh)
   }
-  strip(21,51,.2,x=>coast(x)+.08,x=>1.15+1.12*beach(x)+.24*sin(x*2),'gravel_road',0xead8b4)
+  strip(21,51,.2,x=>coast(x)+.08,x=>1.4+1.5*beach(x)+.24*sin(x*2),'gravel_road',0xead8b4)
   strip(22,52,.25,x=>12+1.8*cos((x-34)*.21),()=>.56,'gravel_road',0xc9c3aa)
   for(const x of [25.8,31,42.5]){
     const z=10.6+1.8*cos((x-34)*.21)
@@ -169,13 +171,18 @@ export function world(scene){
     const s=rand(.05,.21)
     put('stone',x,ground(x,z)+.043,z,s*1.3,s,s*1.1,0x89857e)
   }
-  for(let j=0;j<2;j++)for(let i=0;i<12;i++){
-    put('cube',36+j*2.9,.05,19+i*.34,.078,.06,.12,0xe5e7db)
+  for(let i=0;i<4;i++){
+    const z=24+i*2.6
+    put('bush',36,-.37,z,.17,.19,.17,0xd58432)
+  }
+  for(const x of [42.25,45.75]){
+    put('cube',x,.26,24,.065,.09,2.4,0x697077)
+    for(const z of [22.8,25.2])put('pole',x,.17,z,.05,.38,.05,0x6a6e71)
   }
   put('cube',44,-.13,24,4,.54,3,0xe4e1d5)
   for(const x of [42,46])put('pole',x,.26,24,.055,1.75,.055,0x55585a)
   for(let i=0;i<100;i++)put('stone',rand(24,36),-.33,rand(29,30),.74,rand(.3,.74),.7,0x79786e,rand(0,4))
-  for(let i=0;i<32;i++)put('stone',62+i*.72,-.18,26,.88,.61,1.36,0x838071)
+  for(let i=0;i<112;i++)put('stone',62+i*.213,-.16,26+rand(-.6,.6),rand(.55,1.23),rand(.53,.87),rand(.66,1.42),pick([0x838071,0x726d60,0x9a9284]),rand(-1,1))
   for(const x of [64,73,82]){
     put('cube',x,-.21,17,1.55,.58,14,0x897566)
     for(let j=0;j<3;j++){
