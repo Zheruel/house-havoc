@@ -1,4 +1,6 @@
+import {slate} from './roof.js'
 const sceneReady=()=>window.dispatchEvent(new Event("materials-loaded"))
+import {garden} from './garden.js'
 import * as T from 'three'
 import {batch,surface,rand,pick,clamp} from './shapes.js'
 const {sin,cos,PI}=Math
@@ -9,28 +11,29 @@ function material(name,x=1,y=1){
   return m
 }
 const beach=x=>Math.exp(-(((x+44)/20)**4))
-const coast=x=>14.7+sin(x*.26)*.82+sin(x*1.25)*.21+sin(x*.06)*2+beach(x)*8
+const coast=x=>22.17+sin(x*.26)*.82+sin(x*1.25)*.21+sin(x*.06)*2+beach(x)*1.3
 export function ground(x,z){
   const hill=Math.max(-z-25,0)
-  return -.025+clamp((-z-1)*.19,0,1.46)+hill*(.14+.047*sin(x*.047)+.023*sin(z*.09))
+  return -.025+clamp((-z-1)*.19,0,1.46)+hill*(.062+.032*sin(x*.047)+.023*sin(z*.09))
     +clamp(hill/60,0,1)*(sin(x*.05+z*.08)*3+sin(z*.19+x*.12))
     -Math.max(0,z-coast(x))*(.45-.29*beach(x))
 }
 export function world(scene){
-  scene.fog=new T.FogExp2(0xb9c2c8,.0047)
-  const env=material('kloofendal_overcast_puresky')
+  scene.fog=new T.FogExp2(0xbfcee0,.0036)
+  const env=material('summer')
   env.mapping=T.EquirectangularReflectionMapping
   scene.background=env
   scene.environment=env
-  scene.environmentIntensity=.38
-  scene.backgroundIntensity=1.16
-  const sun=new T.DirectionalLight(0xffeed9,1.63)
-  sun.position.set(-25,30,17)
+  scene.environmentIntensity=.48
+  scene.backgroundIntensity=1.38
+  scene.backgroundRotation.y=.84
+  const sun=new T.DirectionalLight(0xfff4e3,3.03)
+  sun.position.set(-13,36,26)
   sun.castShadow=true
   sun.shadow.mapSize.set(2048,2048)
   Object.assign(sun.shadow.camera,{left:-29,right:29,top:25,bottom:-25,near:.1,far:90})
-  sun.shadow.normalBias=.021;sun.shadow.bias=-.00015;sun.shadow.radius=3
-  scene.add(sun,new T.HemisphereLight(0xe4eeff,0xd1c4b8,1.58))
+  sun.shadow.normalBias=.021;sun.shadow.bias=-.00015;sun.shadow.radius=2
+  scene.add(sun,new T.HemisphereLight(0xe4efff,0xc0ad98,1.44))
   const water=new T.Mesh(new T.PlaneGeometry(1100,1100),new T.ShaderMaterial({
     uniforms:{time:{value:0},cloud:{value:env}},
     vertexShader:`varying vec3 p; void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
@@ -67,9 +70,9 @@ export function world(scene){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({map:tex,vertexColors:true,roughness:1}))
     o.receiveShadow=true;scene.add(o);if(!grassMesh)grassMesh=o
   }
-  terrain(400,216,420,236,-78,ground,material('grass_ground',68,37),0xcdff9b)
+  terrain(400,216,420,236,-78,ground,material('grass_ground',68,37),0xc8ff8d)
   terrain(680,210,160,50,-189,(x,z)=>ground(x,z)-4+sin(x*.028)*4,material('aerial_grass_rock',16,6),0x92b7ac)
-  terrain(720,170,170,50,235,(x,z)=>-2+(z-150)*(.19+.067*sin(.038*x)+.06*cos(x*.021+z*.05)),material('aerial_grass_rock',29,7),0x688272)
+  terrain(720,170,170,50,235,(x,z)=>-2+(z-150)*(.143+.05*sin(.038*x)+.039*cos(x*.021+z*.05)+.009*sin(x*.37+z*.084)+.005*sin(z*.91-x*.56)),material('aerial_grass_rock',29,7),0x688272)
   const {put,finish}=batch(scene)
   const clusters={}
   function plant(name,x,y,z,w,h,shade=1){
@@ -77,12 +80,12 @@ export function world(scene){
     list.push({x,y,z,w,h,shade})
   }
   function tree(x,z,h,pine=true,y=ground(x,z)){
-    plant(pine?'fir':'tree_small_02',x,y-.15,z,h*(pine?rand(.48,.74):rand(.64,1.09)),h,rand(.85,1.6))
+    plant(pine?'fir':'tree_small_02',x,y-.15,z,h*(pine?rand(.48,.74):rand(.64,1.09)),h,rand(1.38,2.32))
   }
   for(let i=0;i<640;i++){
     const x=rand(-180,180),z=pick([rand(-118,-93),rand(-42,-27),rand(-74,-66)])
-    if(Math.sin(x*.15+z*.04)>.47&&z>-90||z>-49&&Math.abs(x)<20)continue
-    tree(x,z,rand(6,16),rand()<.52)
+    if(Math.sin(x*.15+z*.04)>.47&&z>-90||z>-49&&Math.abs(x)<39)continue
+    tree(x,z,rand(5,12),rand()<.52)
   }
   for(let i=0;i<210;i++){
     const x=rand(-158,158)
@@ -93,7 +96,7 @@ export function world(scene){
     const x=rand(-165,165),z=rand(160,180)
     tree(x,z,rand(5,12),true,(z-150)*.12)
   }
-  tree(-17.7,4.7,9,false);tree(-18.9,1,11);tree(18,-4,9,false)
+  tree(-21.7,4.7,9,false);tree(-20.9,1,10);tree(16,-9,10,false)
   tree(-5.3,-9.6,6.6);tree(-5.3,-9.45,6.4);tree(3.2,-9.4,6);tree(-16.8,-10,5.2)
   function shrub(x,y,z,r){
     plant('tree_small_02',x,y-r*.6,z,r*1.98,r*1.95,1.7)
@@ -117,7 +120,27 @@ export function world(scene){
     const p=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map:m,color}))
     p.position.set(x,y,z);p.rotation.x=-PI/2;p.receiveShadow=true;scene.add(p)
   }
-  paving(-11,1.46,-11.45,9,4.9,'gravel_road',0xc3c5ce)
+  // The drive and brick path meet the higher, road-facing side of the house.
+  paving(-11.56,1.46,-11.45,9.43,4.9,'gravel_road',0xb6b8bf)
+  paving(-5.08,1.46,-9.86,3.54,2.25,'gravel_road',0xe8e5de)
+  for(let i=0;i<15;i++){
+    put('cube',-6.88,1.535,-13.21+i*.316,.15,.166,.305,0xb89c7a)
+    if(i<11)put('cube',-6.68+i*.32,1.535,-11.06,.311,.172,.158,0xbda381)
+  }
+  for(let i=0;i<6;i++)for(let j=0;j<20;j++){
+    const x=-3.47+i*.253,z=-11.24+j*.317
+    put('cube',x,Math.max(1.452,ground(x,z)+.052),z,.248,.085,.311,(i+j)%3?0xa78a73:0xb4937a)
+  }
+  for(let i=0;i<13;i++)for(let j=0;j<4;j++){
+    put('cube',-6.63+i*.24,1.474,-8.51+j*.31,.237,.061,.302,(i+j)%3?0xa88c76:0xc2a087)
+  }
+  for(const [x,z,r] of [[-5.22,-9.4,.74],[-4.67,-9.89,.44],[-5.74,-9.88,.41],[-6.15,-7.95,.58],[2.65,-9.91,.73]]){
+    plant('tree_small_02',x,ground(x,z)-r*.48,z,r*2.39,r*2.2,1.76)
+    plant('shrub_02',x,ground(x,z),z,r*2.54,r*1.7,2.05)
+  }
+  for(let i=0;i<3;i++)plant('fir',-5.28,1.31,-9.51,1.56+i*.21,6.33-i*.32,1.37)
+  put('pole',-4.15,1.831,-11.76,.42,.76,.42,0x443d36)
+  plant('shrub_02',-4.12,2.06,-11.78,1.12,.8,2.7)
   paving(0,1.49,-15.6,358,4,'asphalt_02',0xd1d2d3)
   paving(0,1.47,-20,358,4,'gravel_road',0x938e8e)
   for(const z of [-19.32,-20.68])put('cube',0,1.66,z,358,.14,.08,0x645b51)
@@ -201,48 +224,51 @@ export function world(scene){
     }
   }
   harborBatch.finish()
-  for(const [x,z] of [[-68,3],[30,2],[32,-42],[-8,-53],[-47,-51],[18,-88],[70,-75],[-76,-34],[-83,0],[103,0]]){
-    const y=ground(x,z)
-    const country=x===-8
-    put('cube',x,y+1,z,11,5,7,country?0xd9c589:pick([0xbeb9ac,0xe5ded0,0x7d3527,0x794131]))
+  for(const [x,z] of [[-68,3],[30,2],[32,-42],[-6,-47],[-47,-51],[18,-88],[70,-75],[-76,-34],[-83,0],[103,0]]){
+    const country=x===-6
+    const y=ground(x,z)+(country?2.22:0)
+    put('cube',x,y+(country?-.6:1),z,11,country?8.2:5,7,country?0xd9c589:pick([0xbeb9ac,0xe5ded0,0x7d3527,0x794131]))
     if(country){
       put('cube',x,y+3.46,z,11.4,.31,7.3,0xe8e5da)
+      for(const dy of [-1.25,1.85]){
+        for(let j=-4;j<=4;j+=2){
+          put('cube',x+j,y+dy,z+3.51,1.31,1.9,.13,0xfffcf8)
+          put('cube',x+j,y+dy,z+3.52,1,1.6,.16,0x30363c)
+          put('cube',x+j,y+dy,z+3.65,.08,1.8,.04,0xfffcf8)
+          put('cube',x+j,y+dy+.28,z+3.65,1.27,.065,.09,0xfffcf8)
+        }
+        for(const zOff of [-2,0,2]){
+          put('cube',x+5.52,y+dy,z+zOff,.13,1.9,1.35,0xfffcf8)
+          put('cube',x+5.55,y+dy,z+zOff,.15,1.61,1.06,0x494945)
+          put('cube',x+5.65,y+dy,z+zOff,.06,1.7,.07,0xfffcf8)
+        }
+      }
       put('cube',x,y+4.25,z+2,3.8,1.56,2.7,0xddc58f)
+      put('cube',x,y+5.07,z+2,4.14,.24,3.15,0x393638)
+      put('cube',x,y+.84,z+4,4,.2,1.7,0xfef5df)
+      for(let j=-9;j<=9;j++)put('cube',x+j*.21,y+1.33,z+4.8,.094,.92,.091,0xfef5df)
+      put('cube',x,y+1.8,z+4.8,3.94,.08,.15,0x494945)
+      put('pole',x+1.8,y+3.55,z+6,.058,9.93,.058,0xfef5df)
       put('cube',x,y+4.45,z+3.38,1.7,.74,.1,0x42494e)
       for(const k of [-1,1])put('cube',x+k*3.35,y+4.91,z,.6,1.84,.6,0x864532)
-      for(let j=-4;j<=4;j+=2){
-        put('cube',x+j,y+1.85,z+3.51,1.31,1.9,.13,0xfffcf8)
-        put('cube',x+j,y+1.85,z+3.65,.08,1.8,.04,0xfffcf8)
-      }
+
     }
     for(const k of [-1,1])put('cube',x,y+4.22,z+k*1.85,11.8,.33,4.12,0x41444a,0,k*.4)
-    for(let j=-4;j<=4;j+=2)put('cube',x+j,y+1.85,z+3.52,1,1.6,.16,0x30363c)
+    if(!country)for(let j=-4;j<=4;j+=2)put('cube',x+j,y+1.85,z+3.52,1,1.6,.16,0x30363c)
   }
   // Lawn, trimmed hedge, stone borders and a detached garden shed.
-  for(const [x,z,len] of [[-12.61,5.49,6.6],[-2.8,3.54,6.3],[9.04,5.4,5.67]]){
+  for(const [x,z,len] of [[-13.53,7.47,6.6],[-4.6,5.97,4.45],[7.51,6.46,4.86]]){
     put('cube',x,.13,z,len,.31,.7,0x897869)
     for(let i=0;i<Math.floor(len*1.6);i++){
       put('cube',x-len/2+i*.625+.32,.16,z+.4,.612,.33,.13,pick([0xc3b49f,0xae9e88,0xb6ac9c]))
       shrub(x-len/2+i*.625+.33,.26,z,rand(.25,.42))
     }
   }
-  for(let i=0;i<62;i++){
-    const x=-17+i*.39
-    for(const z of [11.4,11.93]){
-      plant('tree_small_02',x,-.92,z,1.92,rand(2.06,2.28),3.3)
-      plant('shrub_02',x,.23,z,2,1.03,2.4)
-    }
-  }
-  for(let j=0;j<20;j++)shrub(-16.9,0,4+j*.44,1)
-  tree(-9.7,7.88,4.52,false);tree(-13.8,6.5,4.99,false)
-  tree(13.45,6.78,4.51,false)
-  for(let i=0;i<20;i++)shrub(17.25,0,rand(1,4.7),rand(.29,.64))
-  for(const x of [7.6,10.45]){
-    put('pole',x,.35,11.37,.34,.72,.34,0x363738)
-    shrub(x,.77,11.37,.44)
-  }
-  for(let i=0;i<6;i++)put('cube',9,.04-i*.012,11.19+i*.55,2.12,.1,.49,0xbbbbaf)
-  for(const [x,z] of [[1.1,10.3],[-6.3,-10.7]]){
+  for(let j=0;j<20;j++)shrub(-17.75,0,6+j*.44,1)
+  tree(-14,9.12,4.75,false)
+  const updateLawn=garden(scene)
+  for(let i=0;i<7;i++)put('cube',14.52,.047-i*.009,15.86+i*.51,2.1,.1,.47,0xafa99f)
+  for(const [x,z] of [[2.73,13.48],[-6.3,-10.7]]){
     const y=ground(x,z)
     put('pole',x,y+1.07,z,.058,2.26,.058,0x35383a)
     for(const j of [-1,0,1]){
@@ -252,38 +278,58 @@ export function world(scene){
       put('cube',x+j*.16,dy-.14,z,.355,.062,.07,0x292c30)
     }
   }
-  put('pole',4.24,.47,8.5,.41,.88,.41,0x766659)
-  put('pole',4.24,.92,8.5,.94,.13,.94,0x897965)
-  put('pole',4.24,1.08,8.5,.36,.19,.36,0x584442)
-  put('cube',22,1.32,3.4,5.25,2.7,3.26,0xeaeae6)
-  for(let i=0;i<15;i++)put('cube',22,.12+.181*i,5.05,5.28,.167,.075,0xfaf8ef)
-  put('cube',21,2.22,5.1,1.55,.53,.056,0x333739)
-  put('cube',23.22,1.15,5.13,1.23,2.3,.09,0xdeddd3)
-  put('cube',23.65,1.14,5.22,.13,.058,.098,0x373737)
-  const eaves=[[19.08,2.75,1.49],[24.92,2.75,1.49],[24.92,2.75,5.31],[19.08,2.75,5.31]]
-  const [a,b,c,d]=eaves,l=[21,3.54,3.4],r=[23,3.54,3.4]
-  const shed=surface(scene,[...a,...l,...b,...l,...r,...b,...b,...r,...c,...c,...r,...d,...d,...r,...l,...a,...d,...l],
-    new T.MeshStandardMaterial({color:0x39383a,side:T.DoubleSide}))
+  const shedGroup=new T.Group()
+  scene.add(shedGroup)
+  shedGroup.position.set(19,0,3.4)
+  const shedBatch=batch(shedGroup)
+  const plank=(...args)=>shedBatch.put('cube',...args)
+  plank(0,1.32,0,5.25,2.7,3.26,0xeaeae6)
+  for(let i=0;i<15;i++)plank(0,.12+.181*i,1.65,5.28,.176,.075,0xfaf8ef)
+  plank(-1.22,2.22,1.73,1.32,.68,.056,0xfffcf3)
+  plank(-1.22,2.22,1.76,1.17,.54,.057,0x373d40)
+  plank(-1.22,1.9,1.82,1.4,.046,.16,0x4c4946)
+  for(const k of [-1,1]){
+    plank(1.05+k*.405,1.15,1.73,.79,2.3,.09,0xe6e5de)
+    plank(1.05+k*.099,1.14,1.82,.13,.058,.098,0x373737)
+    for(const y of [.39,1.94])plank(1.05+k*.72,y,1.81,.22,.056,.055,0x565352)
+  }
+  for(const x of [-1.91,-.44]){
+    plank(x,.26,2.44,1.38,.55,.72,0x2d2b2a)
+    for(let i=0;i<4;i++)plank(x,.08+.14*i,2.82,1.38,.126,.055,0x423e38)
+    shrub(19+x,.32,5.8,.33)
+  }
+  for(let j=0;j<7;j++){
+    plank(-2.51+j*.19,1.09,2.36,.026,1.77,.029,0x433f38)
+    plank(-1.94,.35+j*.25,2.36,1.19,.028,.028,0x433f38)
+  }
+  const a=[-2.92,2.75,-1.91],b=[2.92,2.75,-1.91],c=[2.92,2.75,1.91],d=[-2.92,2.75,1.91]
+  const l=[-1,3.54,0],r=[1,3.54,0]
+  const roofVerts=[...a,...l,...b,...l,...r,...b,...b,...r,...c,...c,...r,...d,...d,...r,...l,...a,...d,...l]
+  const roofUV=[]
+  for(let i=0;i<roofVerts.length;i+=3)roofUV.push(roofVerts[i]/3.08,(roofVerts[i+1]-2.75)/1.08)
+  const shed=surface(shedGroup,roofVerts,slate(),roofUV)
   shed.castShadow=shed.receiveShadow=true
-  put('cube',22,2.67,3.4,5.84,.16,3.82,0x37383b)
-  for(let i=0;i<4;i++)shrub(20+i*.89,0,5.98,.61)
+  plank(0,2.67,0,5.84,.16,3.82,0x37383b)
+  shedBatch.finish()
   for(let i=0;i<550;i++){
     const x=rand(-65,67),z=coast(x)+rand(-.35,1.38),r=rand(.07,.43)
-    if(beach(x)>.55||Math.abs(x-9)<1.17)continue
+    if(beach(x)>.55||Math.abs(x-13)<1.17)continue
     put('stone',x,ground(x,z)-.1,z,r*1.5,r*.84,r,pick([0x737973,0x99978c,0xb8ac93]),rand(0,5))
   }
-  for(let j=0;j<42;j++)put('cube',9,.085,14.48+j*.208,1.86,.13,.197,pick([0x806854,0x8e7158,0x8d7562]))
-  for(const x of [8.12,9.88])for(const z of [14.48,18.48,22.94]){
+  for(let j=0;j<42;j++)put('cube',14.52,.085,19.18+j*.208,1.86,.13,.197,pick([0x806854,0x8e7158,0x8d7562]))
+  for(const x of [13.64,15.4])for(const z of [19,23,27.46]){
     put('pole',x,-.45,z,.089,1.66,.089,0x554535)
     put('pole',x,.39,z,.1,.047,.1,0x92877a)
   }
+  for(let i=0;i<36;i++)tree(rand(12,31),rand(-30,-23),rand(4,8),i%4===0)
+  for(let i=0;i<26;i++)tree(rand(-36,-20),rand(-14,3),rand(3,8),i%4===0)
   // Shade the ground at the bases of trees and the terrace.
   const grass=grassMesh.geometry.attributes
   for(let i=0;i<grass.position.count;i++){
     const x=grass.position.getX(i),z=grass.position.getZ(i)
     let weight=1
     if(z<12&&Math.abs(x)<17){
-      const edge=x<-9?5.7:x<6?3.7:5.7
+      const edge=x<-10?7.4:x<5?5.9:6.4
       if(z>0&&z<edge+1)weight=.61+.34*clamp(z-edge,0,1)
     }
     if(z<15&&z>-11&&Math.abs(x)>16&&Math.abs(x)<23)weight*=.69
@@ -312,6 +358,7 @@ export function world(scene){
   return time=>{
     water.material.uniforms.time.value=time
     const v=scene.userData.camera.position
+    updateLawn(v.length())
     const alpha=v.z<-18&&v.length()<64
     if(alpha!==cable.hidden){
       cable.hidden=alpha

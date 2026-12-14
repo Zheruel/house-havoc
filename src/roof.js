@@ -1,62 +1,61 @@
 import * as T from 'three'
 import {V,texture,surface,rand} from './shapes.js'
 
-// A hip is the inward offset of the entire stepped eave, including its valleys.
-const rim=[[-16.5,3.5],[-8.5,3.5],[-8.5,2.5],[5.5,2.5],[5.5,5.5],[16.5,5.5],[16.5,-7.5],[2.5,-7.5],[2.5,-5.5],[-6.5,-5.5],[-6.5,-9.5],[-15.5,-9.5],[-15.5,-5.5],[-16.5,-5.5]]
+// Each roof cell owns its pitched faces, fascia, gutter and ridge caps.
+const rim=[[-17.5,5.5],[-9.5,5.5],[-9.5,4.5],[4.5,4.5],[4.5,6.5],[10.5,6.5],[10.5,-9.5],[1.5,-9.5],[1.5,-5.5],[-7.5,-5.5],[-7.5,-9.5],[-16.5,-9.5],[-16.5,-5.5],[-17.5,-5.5]]
 const edges=rim.map(([x,z],i)=>{
   const [u,v]=rim[(i+1)%rim.length]
   return [Math.min(x,u),Math.max(x,u),Math.min(z,v),Math.max(z,v)]
 })
 function height(x,z){
-  let r=6.5
+  let r=6
   for(const [a,b,c,d] of edges)r=Math.min(r,Math.max(a-x,x-b,c-z,z-d))
-  return 4.65+.39*r
+  return 4.46+.382*r
 }
-function tiles(){
-  return texture(512,512,c=>{
-    c.fillStyle='#414b61'; c.fillRect(0,0,512,512)
-    for(let i=0;i<8;i++)for(let j=0;j<6;j++){
-      const x=64*i,y=512*j/6
+export function slate(){
+  const map=texture(768,768,c=>{
+    for(let i=0;i<12;i++)for(let j=0;j<8;j++){
+      const x=64*i,y=96*j
       const g=c.createLinearGradient(x,0,x+64,0)
-      for(const [s,k] of [[0,'#1d273b'],[.11,'#3b495e'],[.27,'#66768b'],[.43,'#59657e'],[.63,'#354259'],[.75,'#232e43'],[.9,'#354054'],[1,'#263248']])g.addColorStop(s,k)
-      c.fillStyle=g; c.fillRect(x,y,64,86)
-      c.fillStyle='rgba(200,218,250,'+rand(0,.1)+')'; c.fillRect(x,y,64,85)
-      c.fillStyle='#131b2bbd';c.fillRect(x,y,64,9)
-      c.fillStyle='#b8c2de99';c.fillRect(x,y+81,64,3)
+      for(const [s,k] of [[0,'#383634'],[.11,'#484646'],[.27,'#605e5c'],[.43,'#5d5958'],[.63,'#514f4d'],[.82,'#494744'],[1,'#383636']])g.addColorStop(s,k)
+      c.fillStyle=g;c.fillRect(x,y,64,96)
+      c.fillStyle='rgba(180,172,166,'+rand(0,.14)+')';c.fillRect(x,y,64,96)
+      const lip=c.createLinearGradient(0,y,0,y+96)
+      lip.addColorStop(0,'#080606ed');lip.addColorStop(.17,'#100d0b41')
+      lip.addColorStop(.38,'#08060600');lip.addColorStop(.93,'#e1d8ce19')
+      lip.addColorStop(1,'#fff6eb57')
+      c.fillStyle=lip;c.fillRect(x,y,64,96)
+      c.lineWidth=7;c.strokeStyle='#16141ac7'
+      c.beginPath();c.moveTo(x,y+3);c.quadraticCurveTo(x+31,y+23,x+64,y+3);c.stroke()
+      c.lineWidth=2;c.strokeStyle='#eee3ce98'
+      c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+31,y+15,x+64,y);c.stroke()
     }
   })
+  return new T.MeshStandardMaterial({map,color:0xdfdedd,bumpMap:map,bumpScale:.062,side:T.DoubleSide,roughness:.72})
 }
 export function buildRoof(group,parts,box){
   const xyz=[],uv=[],owners=[]
-  const mat=new T.MeshStandardMaterial({map:tiles(),color:0xc0ad99,side:T.DoubleSide,roughness:.8})
+  const mat=slate()
   function tri(p,a,b,c){
-    const across=Math.abs(a[1]-b[1])<.001
+    const alongX=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))>
+                 Math.abs((b[2]-a[2])*(c[1]-a[1])-(b[1]-a[1])*(c[2]-a[2]))
     for(const v of [a,b,c]){
       xyz.push(...v)
-      uv.push((across?v[0]:v[2])/2.1,v[1]/.97)
+      uv.push((alongX?v[0]:v[2])/3.08,(v[1]-4.46)/1.08)
     }
     owners.push(p)
   }
   const pt=(x,z)=>[x,height(x,z),z]
-  for(let i=-16;i<=16;i++)for(let j=-9;j<=7;j++){
-    if(j>(i< -8?3:i<6?2:5)||j<(i>=-15&&i<=-7?-9:i<3?-5:-7))continue
+  for(let i=-17;i<=10;i++)for(let j=-9;j<=6;j++){
+    if(j>(i< -9?5:i<5?4:6)||j<(i>=-16&&i<=-8||i>=2?-9:-5))continue
     const p={pos:V(i,height(i,j)-.08,j),kind:'roof',items:[],start:xyz.length}
     parts.push(p)
     for(let x=i-.5;x<i+.5;x+=.5)for(let z=j-.5;z<j+.5;z+=.5){
-      const a=pt(x,z),b=pt(x+.5,z),c=pt(x+.5,z+.5),d=pt(x,z+.5)
-      // Split along the local ridge, even at four-way junctions.
-      const m=pt(x+.25,z+.25)
-      tri(p,b,a,m);tri(p,d,c,m)
-      tri(p,m,c,b);tri(p,m,a,d)
-      // Side triangles have their transverse edge along Z.
-      for(let k=uv.length-12;k<uv.length;k+=6){
-        const index=3*k/2
-        const alongZ=Math.abs(xyz[index+4]-xyz[index+7])<.001
-        for(let l=0;l<3;l++)uv[k+l*2]=xyz[index+3*l+(alongZ?2:0)]/2.1
-      }
+      const a=pt(x,z),b=pt(x+.5,z),c=pt(x+.5,z+.5),d=pt(x,z+.5),m=pt(x+.25,z+.25)
+      tri(p,b,a,m);tri(p,d,c,m);tri(p,m,c,b);tri(p,m,a,d)
     }
     p.end=xyz.length
-    box(p,i,p.pos.y-.224,j,1,.126,1,0x443a35)
+    box(p,i,4.27,j,1,.118,1,0xccc6b6)
   }
   const mesh=surface(group,xyz,mat,uv)
   mesh.castShadow=mesh.receiveShadow=true
@@ -72,19 +71,20 @@ export function buildRoof(group,parts,box){
   // Trim travels with the tiles at the eaves.
   const chunks=parts.filter(p=>p.kind==='roof')
   function beam(x,z,u,v,width,h,color,offset){
-    const l=Math.hypot(u-x,v-z), n=Math.ceil(l)
+    const l=Math.hypot(u-x,v-z), n=Math.ceil(l/(offset>0?.39:1))
     for(let k=0;k<n;k++){
       const t=(k+.5)/n, X=x+(u-x)*t,Z=z+(v-z)*t
       const p=chunks.reduce((a,b)=>Math.hypot(X-a.pos.x,Z-a.pos.z)<Math.hypot(X-b.pos.x,Z-b.pos.z)?a:b)
       const dy=height(X+(u-x)/n/2,Z+(v-z)/n/2)-height(X-(u-x)/n/2,Z-(v-z)/n/2)
-      box(p,X,height(X,Z)+offset,Z,Math.hypot(l/n,dy)+.038,h,width,color,Math.atan2(z-v,u-x),0,Math.atan2(dy,l/n))
+      box(p,X,height(X,Z)+offset,Z,Math.hypot(l/n,dy)+(offset>0?-.008:.038),h,width,color,Math.atan2(z-v,u-x),0,Math.atan2(dy,l/n))
     }
   }
   rim.forEach(([x,z],i)=>{
     const [u,v]=rim[(i+1)%rim.length]
-    beam(x,z,u,v,.19,.28,0x39343b,-.15)
-    beam(x,z,u,v,.23,.065,0x36383c,-.008)
+    beam(x,z,u,v,.13,.21,0x282521,-.126)
+    beam(x,z,u,v,.225,.07,0x252327,-.035)
   })
-  for(const a of [[-16.5,3.5,-12,-1],[-8.5,3.5,-12.5,-.5],[-12.5,-.5,-12,-1],[-8.5,2.5,-4.5,-1.5],[-4.5,-1.5,1.5,-1.5],[-15.5,-9.5,-11,-5],[-6.5,-9.5,-11,-5],[-11,-5,-11,-1],[5.5,5.5,11,0],[16.5,5.5,11,0],[11,0,11,-1.9],[16.5,-7.5,10,-1],[2.5,-7.5,8,-2]])beam(...a,.2,.125,0x3c3936,.05)
+  const hips=[[-17.5,5.5,-12,0],[-9.5,5.5,-13.5,1.5],[-16.5,-9.5,-12,-5],[-7.5,-9.5,-12,-5],[-12,-5,-12,0],[-9.5,4.5,-4.5,-.5],[-4.5,-.5,-.5,-.5],[4.5,4.5,-.5,-.5],[4.5,6.5,7.5,3.5],[10.5,6.5,7.5,3.5],[7.5,3.5,6,2],[6,2,6,-5],[1.5,-9.5,6,-5],[10.5,-9.5,6,-5]]
+  for(const a of hips)beam(...a,.185,.126,0x484441,.038)
   return mesh
 }

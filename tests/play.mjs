@@ -19,10 +19,10 @@ try{
     await page.waitForFunction(n=>parseInt(document.querySelector('#percent').textContent)>n,before,{timeout:6500})
     console.log('Power',k,await read()+'%')
   }
-  for(const [i,x] of [245,350,460,585,706].entries()){
+  for(const [i,x] of [229,350,460,565,626].entries()){
     await page.click('#reset')
     assert.equal(await read(),0)
-    await fire(i+1,x,261)
+    await fire(i+1,x,289)
   }
   await page.click('#reset')
   await page.click('#sound')

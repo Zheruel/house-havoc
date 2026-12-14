@@ -1,6 +1,6 @@
 # House Havoc
 
-[Play on GitHub Pages](https://zheruel.github.io/house-havoc/)
+[Play on GitHub Pages](https://zheruel.github.io/house-havoc/lakeside/)
 
 An original Three.js demolition sandbox set on a fictionalized stretch of Lake Mjøsa. Building proportions and the concept floor plan are artistic estimates. The scenery compresses the distances between landmarks.
 

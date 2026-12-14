@@ -1,4 +1,5 @@
 import './style.css'
+import {lighting} from './light.js'
 import * as T from 'three'
 import {V,clamp} from './shapes.js'
 import {world} from './world.js'
@@ -17,15 +18,24 @@ addEventListener("materials-loaded",()=>renderer.shadowMap.needsUpdate=true)
 renderer.shadowMap.needsUpdate=true
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.12,495)
 scene.userData.camera=camera
+const render=lighting(renderer,camera)
 const tickWorld=world(scene)
-const model=house(scene)
+// Capture the surrounding garden once, before the facade enters the scene.
+const reflections=new T.WebGLCubeRenderTarget(384,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+const probe=new T.CubeCamera(.22,435,reflections)
+const surroundings=new Set(scene.children)
+probe.position.set(-1,2.52,6.6)
+let capture=false
+T.DefaultLoadingManager.onLoad=()=>{capture=true}
+const model=house(scene,reflections.texture)
 initUI()
-let zoom=1,angle=.468,tilt=.195,view=0,plan=false
+const lakeAngle=.624,lakeTilt=.053
+let zoom=1,angle=lakeAngle,tilt=lakeTilt,view=0,plan=false
 const controls=play({scene,model,camera,renderer})
 function resize(){
   camera.aspect=innerWidth/innerHeight
   camera.fov=2*Math.atan(Math.min(.64,.66/Math.max(.66,camera.aspect)))*180/Math.PI
-  renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:1.75))
+  renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:1.65,Math.sqrt(3300000/(innerWidth*innerHeight))))
   renderer.setSize(innerWidth,innerHeight,false)
   camera.updateProjectionMatrix()
 }
@@ -51,7 +61,7 @@ canvas.onpointermove=e=>{
     zoom=clamp(zoom*pinch/Math.max(d,1),.6,1.65);pinch=d
   }else if(!plan){
     angle-=dx*.006
-    tilt=clamp(tilt+dy*.004,.095,1.43)
+    tilt=clamp(tilt+dy*.004,.026,1.43)
   }
 }
 canvas.onpointerup=e=>{
@@ -64,8 +74,8 @@ canvas.oncontextmenu=e=>e.preventDefault()
 $('#view').onclick=()=>{
   if(plan)$('#plan').click()
   view=(view+1)%3
-  angle=[.468,Math.PI+.17,-.06][view]
-  tilt=[.195,.205,.57][view]
+  angle=[lakeAngle,Math.PI+.17,-.06][view]
+  tilt=[lakeTilt,.205,.57][view]
   zoom=1
 }
 $('#plan').onclick=()=>{
@@ -75,13 +85,13 @@ $('#plan').onclick=()=>{
 }
 $('#shore').onclick=()=>{
   if(plan)$('#plan').click()
-  view=view===2?0:2;angle=view===2?-.06:.468;tilt=view===2?.57:.195;zoom=1
+  view=view===2?0:2;angle=view===2?-.06:lakeAngle;tilt=view===2?.57:lakeTilt;zoom=1
 }
 $('#help').onclick=()=>$('#guide').showModal()
 $('#reset').onclick=$('#again').onclick=()=>{
   if(plan)$('#plan').click()
   $('#won').close()
-  zoom=1;angle=.468;tilt=.195;view=0
+  zoom=1;angle=lakeAngle;tilt=lakeTilt;view=0
   controls.reset()
 }
 const slots=Array.from(document.querySelectorAll('#inventory button'))
@@ -110,14 +120,23 @@ function loop(now){
   const a=plan?0:angle,t=plan?1.5707:tilt
   const wide=view===2&&!plan
   if($('#shore').textContent!==(wide?'House':'Shoreline'))$('#shore').textContent=wide?'House':'Shoreline'
-  const dist=zoom*(wide?4.08:(plan||view===1?1:1.04))*Math.max(35,plan?15.7/Math.tan(camera.fov*Math.PI/360):0,19.65/(camera.aspect*Math.tan(camera.fov*Math.PI/360)))
-  const target=wide?V(0,0,6):V(view===0&&!plan?1.95:0,plan?2:1.77,plan?0:1.05)
+  const dist=zoom*(wide?4.08:(plan||view===1?1:camera.aspect<1?1.03:.927))*Math.max(35,plan?15.7/Math.tan(camera.fov*Math.PI/360):0,19.65/(camera.aspect*Math.tan(camera.fov*Math.PI/360)))
+  const target=wide?V(0,0,6):V(view===0&&!plan?(camera.aspect<1?1.32:3.74):-2.8,plan?2:view===0?3.22:1.77,plan?0:.45)
   camera.position.copy(target).addScaledVector(V(Math.sin(a)*Math.cos(t),Math.sin(t),Math.cos(a)*Math.cos(t)),dist)
+  if(view===0&&!plan)camera.position.y=target.y+Math.sin(t)*Math.min(dist,38)
   camera.lookAt(target)
   const shake=controls.shake||0
   if(shake)camera.position.add(V(Math.random()-.5,Math.random()-.5,0).multiplyScalar(shake))
   tickWorld(time)
-  renderer.render(controls.sheet||scene,camera)
+  if(capture){
+    capture=false
+    const hide=scene.children.filter(o=>!surroundings.has(o)&&o.visible)
+    hide.forEach(o=>o.visible=false)
+    probe.update(renderer,scene)
+    hide.forEach(o=>o.visible=true)
+    renderer.shadowMap.needsUpdate=true
+  }
+  render(controls.sheet||scene,plan||wide)
   requestAnimationFrame(loop)
 }
 loop(previous)

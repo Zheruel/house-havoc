@@ -1,3 +1,4 @@
+import {onSlab} from './house.js'
 import * as T from 'three'
 import {V,clamp,rand,pick,geometries,texture} from './shapes.js'
 import {ground} from './world.js'
@@ -99,7 +100,7 @@ export function play({scene,model,camera,renderer}){
         if(age>.98){v.stop=true;size.setScalar(0)}
       }else{
         velocity.y-=22*dt;pos.addScaledVector(velocity,dt)
-        const floor=onSlab(pos)?1.48:ground(pos.x,pos.z)
+        const floor=onSlab(pos)?1.12:ground(pos.x,pos.z)
         if(pos.y<floor+size.y*.5){
           pos.y=floor+size.y*.5
           velocity.multiplyScalar(.47);velocity.y*=-.59;v.spin*=.52
@@ -112,9 +113,6 @@ export function play({scene,model,camera,renderer}){
       dummy.updateMatrix();debris.setMatrixAt(i,dummy.matrix)
     })
     if(changed)debris.instanceMatrix.needsUpdate=true
-  }
-  function onSlab({x,z}){
-    return x>=-16&&x<=16&&z>=(x>=3?-7:x<-7&&x>-15?-9:-5)&&z<=(x<-9||x>6?5:3)
   }
   function hud(){
     const pct=finished?100:Math.min(99,Math.max(fallen?1:0,Math.round(100*fallen/parts.length)))
@@ -145,7 +143,7 @@ export function play({scene,model,camera,renderer}){
     if(!affected.length)return
     for(const p of affected)show(p,false)
     // Detached roof islands fall once no nearby wall remains.
-    const supports=parts.filter(p=>!p.dead&&['wall','window','inside','garage'].includes(p.kind))
+    const supports=parts.filter(p=>!p.dead&&(['wall','window','inside','garage'].includes(p.kind)||p.kind==='porch'&&p.pos.y<3))
     for(const p of parts){
       if(p.dead||!['roof','porch','chimney'].includes(p.kind))continue
       if(!supports.some(q=>Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z)<5.3)){
@@ -231,7 +229,7 @@ export function play({scene,model,camera,renderer}){
   }
   $('#share').onclick=async()=>{
     const text='I demolished the lake house in '+hits+' hits for '+score.toLocaleString('en-US')+' points. Can you beat me?'
-    const url=location.href.split('?')[0]
+    const url=import.meta.env.DEV?location.href:new URL('lakeside/',document.baseURI).href
     try{
       if(navigator.share)await navigator.share({title:'House Havoc',text,url})
       else{await navigator.clipboard.writeText(text+' '+url);$('#share').textContent='Copied'}
