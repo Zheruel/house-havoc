@@ -20,7 +20,7 @@ scene.userData.camera=camera
 const tickWorld=world(scene)
 const model=house(scene)
 initUI()
-let zoom=1,angle=.41,tilt=.293,view=0,plan=false
+let zoom=1,angle=.468,tilt=.195,view=0,plan=false
 const controls=play({scene,model,camera,renderer})
 function resize(){
   camera.aspect=innerWidth/innerHeight
@@ -64,8 +64,8 @@ canvas.oncontextmenu=e=>e.preventDefault()
 $('#view').onclick=()=>{
   if(plan)$('#plan').click()
   view=(view+1)%3
-  angle=[.41,Math.PI+.17,-.22][view]
-  tilt=[.293,.205,.57][view]
+  angle=[.468,Math.PI+.17,-.06][view]
+  tilt=[.195,.205,.57][view]
   zoom=1
 }
 $('#plan').onclick=()=>{
@@ -75,13 +75,13 @@ $('#plan').onclick=()=>{
 }
 $('#shore').onclick=()=>{
   if(plan)$('#plan').click()
-  view=view===2?0:2;angle=view===2?-.22:.41;tilt=view===2?.57:.293;zoom=1
+  view=view===2?0:2;angle=view===2?-.06:.468;tilt=view===2?.57:.195;zoom=1
 }
 $('#help').onclick=()=>$('#guide').showModal()
 $('#reset').onclick=$('#again').onclick=()=>{
   if(plan)$('#plan').click()
   $('#won').close()
-  zoom=1;angle=.41;tilt=.293;view=0
+  zoom=1;angle=.468;tilt=.195;view=0
   controls.reset()
 }
 const slots=Array.from(document.querySelectorAll('#inventory button'))
@@ -110,8 +110,8 @@ function loop(now){
   const a=plan?0:angle,t=plan?1.5707:tilt
   const wide=view===2&&!plan
   if($('#shore').textContent!==(wide?'House':'Shoreline'))$('#shore').textContent=wide?'House':'Shoreline'
-  const dist=zoom*(wide?3.35:1)*Math.max(35,plan?15.7/Math.tan(camera.fov*Math.PI/360):0,19.65/(camera.aspect*Math.tan(camera.fov*Math.PI/360)))
-  const target=wide?V(26,0,5):V(0,plan?2:1.55,plan?0:1.05)
+  const dist=zoom*(wide?4.08:(plan||view===1?1:1.04))*Math.max(35,plan?15.7/Math.tan(camera.fov*Math.PI/360):0,19.65/(camera.aspect*Math.tan(camera.fov*Math.PI/360)))
+  const target=wide?V(0,0,6):V(view===0&&!plan?1.95:0,plan?2:1.77,plan?0:1.05)
   camera.position.copy(target).addScaledVector(V(Math.sin(a)*Math.cos(t),Math.sin(t),Math.cos(a)*Math.cos(t)),dist)
   camera.lookAt(target)
   const shake=controls.shake||0

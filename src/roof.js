@@ -2,15 +2,15 @@ import * as T from 'three'
 import {V,texture,surface,rand} from './shapes.js'
 
 // A hip is the inward offset of the entire stepped eave, including its valleys.
-const rim=[[-16.5,7.5],[-6.5,7.5],[-6.5,1.5],[3.5,1.5],[3.5,-.5],[8.5,-.5],[8.5,1.5],[16.5,1.5],[16.5,-7.5],[2.5,-7.5],[2.5,-5.5],[-6.5,-5.5],[-6.5,-9.5],[-15.5,-9.5],[-15.5,-5.5],[-16.5,-5.5]]
+const rim=[[-16.5,3.5],[-8.5,3.5],[-8.5,2.5],[5.5,2.5],[5.5,5.5],[16.5,5.5],[16.5,-7.5],[2.5,-7.5],[2.5,-5.5],[-6.5,-5.5],[-6.5,-9.5],[-15.5,-9.5],[-15.5,-5.5],[-16.5,-5.5]]
 const edges=rim.map(([x,z],i)=>{
   const [u,v]=rim[(i+1)%rim.length]
   return [Math.min(x,u),Math.max(x,u),Math.min(z,v),Math.max(z,v)]
 })
 function height(x,z){
-  let r=5
+  let r=6.5
   for(const [a,b,c,d] of edges)r=Math.min(r,Math.max(a-x,x-b,c-z,z-d))
-  return 4.65+.43*r
+  return 4.65+.39*r
 }
 function tiles(){
   return texture(512,512,c=>{
@@ -21,14 +21,14 @@ function tiles(){
       for(const [s,k] of [[0,'#1d273b'],[.11,'#3b495e'],[.27,'#66768b'],[.43,'#59657e'],[.63,'#354259'],[.75,'#232e43'],[.9,'#354054'],[1,'#263248']])g.addColorStop(s,k)
       c.fillStyle=g; c.fillRect(x,y,64,86)
       c.fillStyle='rgba(200,218,250,'+rand(0,.1)+')'; c.fillRect(x,y,64,85)
-      c.fillStyle='#131b2b99';c.fillRect(x,y,64,5)
-      c.fillStyle='#b8c2de55';c.fillRect(x,y+81,64,3)
+      c.fillStyle='#131b2bbd';c.fillRect(x,y,64,9)
+      c.fillStyle='#b8c2de99';c.fillRect(x,y+81,64,3)
     }
   })
 }
 export function buildRoof(group,parts,box){
   const xyz=[],uv=[],owners=[]
-  const mat=new T.MeshStandardMaterial({map:tiles(),color:0xbab5af,side:T.DoubleSide,roughness:.8})
+  const mat=new T.MeshStandardMaterial({map:tiles(),color:0xc0ad99,side:T.DoubleSide,roughness:.8})
   function tri(p,a,b,c){
     const across=Math.abs(a[1]-b[1])<.001
     for(const v of [a,b,c]){
@@ -39,7 +39,7 @@ export function buildRoof(group,parts,box){
   }
   const pt=(x,z)=>[x,height(x,z),z]
   for(let i=-16;i<=16;i++)for(let j=-9;j<=7;j++){
-    if(j>(i<-6?7:i<=3||i>8?1:-1)||j<(i>=-15&&i<=-7?-9:i<3?-5:-7))continue
+    if(j>(i< -8?3:i<6?2:5)||j<(i>=-15&&i<=-7?-9:i<3?-5:-7))continue
     const p={pos:V(i,height(i,j)-.08,j),kind:'roof',items:[],start:xyz.length}
     parts.push(p)
     for(let x=i-.5;x<i+.5;x+=.5)for(let z=j-.5;z<j+.5;z+=.5){
@@ -85,6 +85,6 @@ export function buildRoof(group,parts,box){
     beam(x,z,u,v,.19,.28,0x39343b,-.15)
     beam(x,z,u,v,.23,.065,0x36383c,-.008)
   })
-  for(const a of [[-16.5,7.5,-11.5,2.5],[-6.5,7.5,-11.5,2.5],[-11.5,2.5,-11.5,-.5],[-15.5,-9.5,-11,-5],[-6.5,-9.5,-11,-5],[-11,-5,-11.5,-.5],[-6.5,1.5,-10,-2],[-10,-2,0,-2],[3.5,1.5,0,-2],[2.5,-7.5,6,-4],[6,-4,12.5,-4],[16.5,-7.5,12.5,-3.5],[16.5,1.5,12.5,-2.5],[8.5,1.5,12.5,-2.5],[12.5,-2.5,12.5,-4]])beam(...a,.19,.115,0x393e43,.045)
+  for(const a of [[-16.5,3.5,-12,-1],[-8.5,3.5,-12.5,-.5],[-12.5,-.5,-12,-1],[-8.5,2.5,-4.5,-1.5],[-4.5,-1.5,1.5,-1.5],[-15.5,-9.5,-11,-5],[-6.5,-9.5,-11,-5],[-11,-5,-11,-1],[5.5,5.5,11,0],[16.5,5.5,11,0],[11,0,11,-1.9],[16.5,-7.5,10,-1],[2.5,-7.5,8,-2]])beam(...a,.2,.125,0x3c3936,.05)
   return mesh
 }

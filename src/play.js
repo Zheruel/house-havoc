@@ -114,7 +114,7 @@ export function play({scene,model,camera,renderer}){
     if(changed)debris.instanceMatrix.needsUpdate=true
   }
   function onSlab({x,z}){
-    return x>=-16&&x<=16&&z>=(x>=3?-7:x<-7&&x>-15?-9:-5)&&z<=(x<-7?7:x<3?3:1)
+    return x>=-16&&x<=16&&z>=(x>=3?-7:x<-7&&x>-15?-9:-5)&&z<=(x<-9||x>6?5:3)
   }
   function hud(){
     const pct=finished?100:Math.min(99,Math.max(fallen?1:0,Math.round(100*fallen/parts.length)))

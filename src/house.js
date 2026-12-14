@@ -2,8 +2,8 @@ import * as T from 'three'
 import {V,batch,texture,pick,rand} from './shapes.js'
 import {buildRoof} from './roof.js'
 
-export const outline=[[-16,7],[-7,7],[-7,1],[3,1],[3,-1],[9,-1],[9,1],[16,1],[16,-7],[3,-7],[3,-5],[-7,-5],[-7,-9],[-15,-9],[-15,-5],[-16,-5]]
-export const partitions=[[-7,-5,-7,-2],[-7,-.6,-7,1],[3,-5,3,-3],[9,-4,9,-1],[9,-5.5,9,-7],[-16,0,-13,0],[-11.6,0,-7,0],[-1,-5,-1,-3],[9,-4,13,-4],[14.5,-4,16,-4]]
+export const outline=[[-16,0],[-6,0],[-6,2],[0,2],[0,.5],[6,.5],[6,1],[16,1],[16,-7],[3,-7],[3,-5],[-7,-5],[-7,-9],[-15,-9],[-15,-5],[-16,-5]]
+export const partitions=[[-7,-5,-7,-2],[3,-5,3,-3],[9,-4,9,-1],[9,-5.5,9,-7],[-16,-2,-13,-2],[-11.6,-2,-7,-2],[-1,-5,-1,-3],[9,-4,13,-4],[14.5,-4,16,-4]]
 export function house(parent){
   const parts=[],base=new T.Group()
   parent.add(base)
@@ -28,7 +28,7 @@ export function house(parent){
     const v=put(type,x,y,z,w,h,d,c,ry,rx,rz)
     v.owner=p;p.items.push(v)
   }
-  const ivory=0xfff6df,cream=0xe3d6c3,slate=0x383c47
+  const ivory=0xfffdf5,cream=0xe4e1da,slate=0x383c47
   function wall(x,z,u,v,panes){
     const l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l,yaw=-Math.atan2(dz,dx)
     function add(a,b,window=0){
@@ -40,7 +40,7 @@ export function house(parent){
       function boards(y,h){
         rect(0,y,0,w+.006,h,.23,cream)
         const n=Math.ceil(w/.175)
-        for(let i=0;i<n;i++)rect((i+.5)*w/n-w/2,y,.113,w/n-.014,h,.036,pick([ivory,0xf5ebd7,0xfbf0da]))
+        for(let i=0;i<n;i++)rect((i+.5)*w/n-w/2,y,.113,w/n-.014,h,.036,pick([ivory,0xf3f1ea,0xf6f5f0]))
       }
       if(!window){boards(2.94,3.05);return}
       const low=window===2?1.52:window===3?2.36:window===4?2.9:1.99,high=window===4?3.7:3.97
@@ -53,6 +53,11 @@ export function house(parent){
       rect(0,high+.11,.18,w+.13,.07,.23,0xfffcf2)
       rect(0,low,.17,w+.04,.14,.21,ivory)
       rect(0,low-.088,.19,w+.09,.046,.26,slate)
+      if(window===5||window===2){
+        for(let i=1;i<=2;i++)rect(0,low+h*i/3,.155,w,.062,.105,ivory)
+        rect(0,y,.15,.057,h,.09,ivory)
+        if(window===2)rect(0,low+.24,.148,w,.47,.12,cream)
+      }
       if(window===3){
         rect(0,y,.15,.062,h,.08,ivory)
         rect(0,y,.15,w,.065,.09,ivory)
@@ -71,8 +76,17 @@ export function house(parent){
     }
     gap(l)
   }
-  const windows=[[[.52,8.48,2]],[[.62,2.65,1],[3.58,4.76,1,3]],[[.43,9.57,4]],[[.32,1.71,1]],[[.24,5.76,3,2]],[],[[.49,6.51,2]],[[.55,2.88,2],[4.18,5.29,1,3],[6.36,7.44,1,3]],[[3,3.8,1,4],[5,5.8,1,4],[7,7.8,1,4],[11,12.4,1,3]],[],[[1,2.4,1,2],[5,6.6,1,3]],[],[],[],[],[[1,3,1,3],[5,7.8,2],[9,11,1]]]
+  const windows=[
+    [[.7,3.95,2,5],[5.3,6.5,1,2]],[[.14,1.88,1,5]],
+    [[.3,3.6,2,5],[4.3,5.56,1,2]],[[.08,1.39,1,5]],
+    [[.22,2.4,1,5],[3.3,4.62,1,2]],[],
+    [[.62,5.1,3,5],[6.46,8.05,1,5]],[[4,5.34,1,3]],
+    [[3,3.8,1,4],[5,5.8,1,4],[7,7.8,1,4],[11,12.4,1,3]],[],
+    [[1,2.4,1,2],[5,6.6,1,3]],[],[],[],[],[[1,2.4,1,3],[3,4.3,1,3]]]
   outline.forEach(([x,z],i)=>i!==12&&wall(x,z,...outline[(i+1)%outline.length],windows[i]))
+  wall(12.1,1,12.1,4.96,[])
+  wall(12.1,4.96,16,4.96,[[1.54,2.77,1,3]])
+  wall(16,4.96,16,1,[[1.55,2.78,1,3]])
   for(const [a,b,c,d] of partitions){
     const n=Math.ceil(Math.hypot(c-a,d-b))
     for(let i=0;i<n;i++){
@@ -87,7 +101,7 @@ export function house(parent){
     const X=(a+b)/2,Z=(c+d)/2,w=b-a,l=d-c
     fixed.put('cube',X,.68,Z,w,1.43,l,0xc1b6a9)
     fixed.put('cube',X,1.32,Z,w+.06,.12,l+.06,0x645346)
-    for(let i=0;i<l*4;i++)fixed.put('cube',X,1.418,c+.125+i*.25,w,.074,.241,pick([0xc59160,0xcd9967,0xc39570,0xd6a16e]))
+    for(let i=0;i<l*4;i++)fixed.put('cube',X,1.418,c+.125+i*.25,w,.074,.241,pick([0x966750,0x986952,0x9a7157,0x996c51]))
   }
   slab(-15,-7,-9,-5)
   for(const x of [-13,-9]){
@@ -100,11 +114,24 @@ export function house(parent){
     box(p,x,2.9,-9,.19,3,.19,ivory)
     for(const k of [-1,1])box(p,x+.25*k,4.14,-9,.117,.88,.12,ivory,0,0,-k*.84)
   }
-  const chimney=part(10,6.6,-3,'chimney')
-  box(chimney,10,6.44,-3,1,2.5,1,0x3e4148)
-  box(chimney,10,7.59,-3,1.25,.25,1.25,0x272c32)
-  slab(-16,-7,-5,7);slab(-7,3,-5,3);slab(3,9,-7,1);slab(9,16,-7,1)
-  slab(-7,-5,3,5)
+  for(const [x,z] of [[4,-2.7],[10,-1.7]]){
+    const stack=part(x,6.6,z,'chimney')
+    box(stack,x,6.4,z,.94,2.14,.91,0x535253)
+    box(stack,x,7.39,z,1.3,.16,1.27,0x22262b)
+    box(stack,x,7.61,z,1.12,.34,1.13,0x454849)
+  }
+  slab(-16,-7,-5,3);slab(-7,3,-5,3);slab(3,16,-7,3)
+  slab(6,16,3,5)
+  slab(-16,-9,3,5)
+  function skirt(a,b,z,side=false){
+    for(let i=0;i<7;i++){
+      const c=pick([0xb78855,0xbe925d,0xc79962])
+      if(side)fixed.put('cube',a,.135+i*.2,z+b/2,.095,.178,b,c)
+      else fixed.put('cube',(a+b)/2,.135+i*.2,z,b-a,.178,.095,c)
+    }
+  }
+  skirt(-16,-9,5);skirt(-6,.5,3);skirt(6,12.12,5)
+  skirt(-16,3,2,true);skirt(-9,2,3,true);skirt(6,2,3,true)
   function rail(x,z,u,v){
     const l=Math.hypot(u-x,v-z),yaw=-Math.atan2(v-z,u-x)
     const n=Math.ceil(l/1.6)
@@ -120,19 +147,55 @@ export function house(parent){
     }
     box(part(u,1.95,v,'rail'),u,1.95,v,.15,1,.15,ivory)
   }
-  rail(-7,4.96,-5,4.96);rail(-5,5,-5,3);rail(-5,3,3,3);rail(3,3,3,1);rail(3,1,5,1);rail(7,1,9,1)
-  for(let i=0;i<8;i++){
-    const z=1.23+.46*i,h=1.45-i*.18
-    fixed.put('cube',6,h/2,z,2,h,.465,0xb7a998)
-    fixed.put('cube',6,h,z,2.06,.062,.46,0xe2d7c6)
+  rail(-15.88,2.1,-15.88,4.87);rail(-15.88,4.87,-9.12,4.87)
+  rail(-5.92,2.88,.5,2.88)
+  rail(6.12,4.86,12.1,4.86)
+  function stairs(x,z,w,light){
+    for(let i=0;i<6;i++){
+      const h=1.36-i*.234
+      const depth=z+i*.41+.2
+      const width=w+i*.16
+      fixed.put('cube',x,h/2,depth,width,h,.412,light?0xb38353:0x754533)
+      fixed.put('cube',x,h,depth,width+.04,.07,.45,light?0xdfb57b:0x935e42)
+    }
   }
-  // Covered porch
-  for(let i=0;i<6;i++)for(let j=0;j<2;j++){
-    const p=part(3.5+i,4.39,j-.13,'porch')
-    box(p,p.pos.x,4.39,p.pos.z,1,.19,1.36,0x756960)
-    if(j)box(p,p.pos.x,4.28,1.48,1,.24,.14,slate)
+  stairs(-7.52,3,2.59,true);stairs(3.2,3,4.77,false)
+  for(const [a,b,z] of [[-16,-9,3],[-9,-5,3],[6,12.2,5]]){
+    for(let x=a+.5;x<b;x++){
+      const p=part(x,4.29,z-.06,'porch')
+      box(p,x,4.29,z-.06,1,.28,.22,ivory)
+    }
+    const n=Math.ceil((b-a)/6.5)
+    for(let i=0;i<=n;i++){
+      const x=a+.14+(b-a-.28)*i/n
+      const p=part(x,2.93,z-.14,'porch')
+      box(p,x,2.93,z-.14,.22,3,.22,ivory)
+      for(const k of [-1,1])if((i>0&&k<0)||(i<n&&k>0)){
+        for(let l=0;l<5;l++)box(p,x+k*(.16+l*.11),3.91+l*.057,z-.14,.114,.63-l*.11,.156,ivory)
+      }
+    }
   }
-  for(const x of [3.36,8.64])box(part(x,2.91,.73),x,2.91,.73,.16,2.95,.16,ivory)
+  for(const x of [-7.93,-6.84]){
+    const p=part(x,2.71,.21,'door')
+    box(p,x,2.71,.21,1.07,2.49,.14,0xb5a89a)
+    for(let i=-3;i<=3;i++)box(p,x+i*.145,2.71,.294,.136,2.38,.034,0xcac0b4)
+    box(p,x,4.01,.22,1.2,.12,.21,ivory)
+    box(p,x+(x<-7?.43:-.43),2.52,.343,.056,.21,.062,slate)
+  }
+  for(const [x,z] of [[-16,3.11],[-9,3.14],[-.15,2.14],[6.02,5.1],[16.18,4.97],[16.12,-6.97],[-7,-9.13],[3,-7.12]]){
+    const p=part(x,2.74,z,'trim')
+    box(p,x,2.86,z,.055,3.06,.055,0x262a2e,0,0,0,'pole')
+  }
+  // Timber seating on the sheltered decks.
+  for(const [x,z] of [[-12.5,2],[-10.8,2],[9,3.2],[11.3,3.2]]){
+    const p=part(x,2.02,z,'seat')
+    for(const s of [-1,1]){
+      box(p,x+s*.43,1.87,z,.09,.83,.92,0x4a3830)
+      box(p,x+s*.43,2.29,z,.11,.08,1.02,0x9a7354)
+    }
+    box(p,x,1.99,z,.85,.23,.9,0xc6b29a)
+    box(p,x,2.31,z-.44,.84,.86,.21,0xd1c2af,0,-.17)
+  }
   function furniture(x,z,k){
     const p=part(x,1.91,z,'inside')
     function block(a,y,b,w,h,d,c){box(p,x+a,y,z+b,w,h,d,c)}
@@ -148,7 +211,13 @@ export function house(parent){
       for(const d of [-.85,.85])for(const e of [-.5,.5])block(d,1.84,e,.13,.8,.13,0x75452c)
     }
   }
-  furniture(-11,2,'sofa'); furniture(-11,4);furniture(-4,-2,'bed');furniture(12,-2,'bed');furniture(6,-4);furniture(-13,-3)
+  furniture(-10,-1,'sofa'); furniture(-4,-2,'bed');furniture(12,-2,'bed');furniture(6,-4);furniture(-13,-3.6)
+  for(const x of [-14.45,-11.35,-8.46,-5.75,-.19,5.92,12.06]){
+    const z=x< -9?3.12:x<5?2.16:5.1
+    const light=part(x,3.54,z,'trim')
+    box(light,x,3.58,z,.17,.22,.16,0x443c35)
+    box(light,x,3.56,z+.11,.12,.15,.13,0xeccd8c)
+  }
   const roof=buildRoof(base,parts,box)
   const meshes=finish()
   fixed.finish()
